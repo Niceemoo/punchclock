@@ -38,5 +38,47 @@ public class EntryService {
         entryRepository.persist(entry);
         return entry;
     }
+
+    /**
+     * Löscht einen Zeiteintrag anhand seiner ID.
+     * 
+     * @param id Die ID des zu löschenden Eintrags
+     * @return true wenn erfolgreich gelöscht, false wenn nicht gefunden
+     */
+    @Transactional
+    public boolean deleteEntry(Long id) {
+        return entryRepository.deleteById(id);
+    }
+
+    /**
+     * Aktualisiert einen bestehenden Zeiteintrag.
+     * 
+     * @param id Die ID des zu aktualisierenden Eintrags
+     * @param entry Die neuen Daten für den Eintrag
+     * @return Der aktualisierte Eintrag oder null wenn nicht gefunden
+     */
+    @Transactional
+    public Entry updateEntry(Long id, Entry entry) {
+        Entry existingEntry = entryRepository.findById(id);
+        if (existingEntry == null) {
+            return null;
+        }
+        
+        // Aktualisiere die Felder
+        existingEntry.setCheckIn(entry.getCheckIn());
+        existingEntry.setCheckOut(entry.getCheckOut());
+        
+        // Aktualisiere den Employee falls angegeben
+        if (entry.getEmployee() != null && entry.getEmployee().getId() != null) {
+            Employee employee = employeeRepository.findById(entry.getEmployee().getId());
+            if (employee == null) {
+                throw new IllegalArgumentException("Employee not found");
+            }
+            existingEntry.setEmployee(employee);
+        }
+        
+        // Panache persistiert automatisch bei @Transactional
+        return existingEntry;
+    }
 }
 
